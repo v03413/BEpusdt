@@ -320,10 +320,11 @@
         if (!help) return;
         help.open = false;
         help.hidden = true;
-        if (!selMethod || selMethod.currency !== 'USDC' || cfg.status !== 1 ||
-            !(Number(cfg.expired_at) * 1000 > Date.now())) return;
-        help.querySelectorAll('[data-network]').forEach(function (group) {
-            group.hidden = group.dataset.network !== selMethod.network;
+        var eligible = selMethod && cfg.status === 1 &&
+            Number(cfg.expired_at) * 1000 > Date.now();
+        help.querySelectorAll('[data-network][data-currency]').forEach(function (group) {
+            group.hidden = !eligible || group.dataset.network !== selMethod.network ||
+                group.dataset.currency !== selMethod.currency;
             if (!group.hidden) help.hidden = false;
         });
     }

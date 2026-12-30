@@ -43,6 +43,16 @@ func TestCheckoutWalletHelp(t *testing.T) {
 			if got := bytes.Contains(page.Bytes(), []byte("www.bitpont.com/")); got != tc.want {
 				t.Fatalf("wallet links present = %v, want %v", got, tc.want)
 			}
+			for _, fragment := range []string{
+				`data-network="tron" data-currency="USDT" hidden`,
+				`https://www.bitpont.com/swap/tron/trx/usdt/" target="_blank" rel="noopener noreferrer"`,
+				`data-network="solana" data-currency="USDC" hidden`,
+				`data-network="arbitrum" data-currency="USDC" hidden`,
+			} {
+				if got := bytes.Contains(page.Bytes(), []byte(fragment)); got != tc.want {
+					t.Fatalf("fragment %q present = %v, want %v", fragment, got, tc.want)
+				}
+			}
 		})
 	}
 }

@@ -102,17 +102,21 @@
         <button class="pay-btn" id="payBtn" disabled data-i18n="payBtn">继续付款</button>
         {{if .wallet_help}}
         <details id="walletHelp" hidden>
-            <summary data-i18n="walletHelpTitle">钱包里没有所选网络的 USDC？</summary>
-            <p data-i18n="walletHelpNotice">仅用于给自己的钱包备款。Bitpont 可能收取费用。请核对网络、收款地址、最低到账量和手续费。不要填写商户地址。</p>
-            <div data-network="solana" hidden>
+            <summary data-i18n="walletHelpTitle">钱包里缺少所选网络的付款币种？</summary>
+            <p data-i18n="walletHelpNotice">仅在钱包余额不足时使用此第三方服务；余额充足时请直接付款。Bitpont 可能收取费用。仅向自己的钱包备款，勿填写商户地址。请核对最新报价、网络、最低到账量和总费用，并保留足够的原生币支付链上手续费。</p>
+            <div data-network="solana" data-currency="USDC" hidden>
                 <a href="https://www.bitpont.com/swap/usdt/usdc/" target="_blank" rel="noopener noreferrer" data-i18n="walletSwapSolana">在 Solana 上用 USDT 兑换 USDC</a>
                 <a href="https://www.bitpont.com/bridge/polygon/usdc/solana/usdc/" target="_blank" rel="noopener noreferrer" data-i18n="walletBridgeSolana">将 USDC 从 Polygon 跨链到 Solana</a>
             </div>
-            <div data-network="arbitrum" hidden>
+            <div data-network="arbitrum" data-currency="USDC" hidden>
                 <a href="https://www.bitpont.com/swap/arbitrum/eth/usdc/" target="_blank" rel="noopener noreferrer" data-i18n="walletSwapArbitrum">在 Arbitrum 上用 ETH 兑换 USDC</a>
                 <a href="https://www.bitpont.com/bridge/solana/usdc/arbitrum/usdc/" target="_blank" rel="noopener noreferrer" data-i18n="walletBridgeArbitrum">将 USDC 从 Solana 跨链到 Arbitrum</a>
             </div>
-            <p data-i18n="walletHelpReturn">备款不会支付订单。到账后请返回核对付款金额。若已超时，请重新下单。</p>
+            <div data-network="tron" data-currency="USDT" hidden>
+                <a href="https://www.bitpont.com/swap/tron/trx/usdt/" target="_blank" rel="noopener noreferrer" data-i18n="walletSwapTron">在 Tron 主网上用 TRX 兑换 USDT（TRC20）</a>
+                <p data-i18n="walletTronGas">仅兑换部分 TRX，保留足够的 TRX 支付兑换和后续转账的能量与带宽费用。</p>
+            </div>
+            <p data-i18n="walletHelpReturn">备款不会支付订单。到账后请返回核对钱包余额及付款金额，并单独授权付款。若已超时，请重新下单。</p>
         </details>
         {{end}}
     </div>
