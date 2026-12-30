@@ -378,6 +378,10 @@ body {
 .dropdown-item.selected .item-check-icon { opacity: 1; }
 
 .pay-btn-wrap { padding: 16px 24px 20px; }
+#walletHelp { margin-top: 16px; font-size: 14px; line-height: 1.5; color: var(--color-text-secondary); }
+#walletHelp summary { cursor: pointer; color: var(--color-text-primary); font-weight: 600; }
+#walletHelp p { margin-top: 8px; }
+#walletHelp a { display: block; padding: 6px 0; color: var(--color-text-primary); text-decoration: underline; }
 .pay-btn {
     width: 100%;
     padding: 11px;

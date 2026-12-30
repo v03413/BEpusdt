@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"os"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -343,9 +344,16 @@ func (Epusdt) CancelTransaction(ctx *gin.Context) {
 	ctx.JSON(200, respSuccJson(gin.H{"trade_id": req.TradeID}))
 }
 
+func showWalletHelp(order model.Order) bool {
+	return os.Getenv("CHECKOUT_WALLET_HELP") == "bitpont" &&
+		order.Status == model.OrderStatusWaiting && order.TradeType == "" &&
+		order.Address == "" && time.Now().Before(order.ExpiredAt)
+}
+
 func (Epusdt) Checkout(ctx *gin.Context) {
 	tradeId := ctx.Param("trade_id")
-	if _, ok := model.GetTradeOrder(tradeId); !ok {
+	order, ok := model.GetTradeOrder(tradeId)
+	if !ok {
 		ctx.String(200, "order not found")
 
 		return
@@ -354,7 +362,10 @@ func (Epusdt) Checkout(ctx *gin.Context) {
 	// 收银台模板
 	tmpl := model.GetC(model.PaymentCheckout) + "/checkout.html"
 
-	ctx.HTML(200, tmpl, gin.H{"trade_id": tradeId})
+	ctx.HTML(200, tmpl, gin.H{
+		"trade_id":    tradeId,
+		"wallet_help": showWalletHelp(order),
+	})
 }
 
 func (Epusdt) GetMethods(ctx *gin.Context) {

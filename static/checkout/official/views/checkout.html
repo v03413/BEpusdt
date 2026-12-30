@@ -100,6 +100,21 @@
     </div>
     <div class="pay-btn-wrap">
         <button class="pay-btn" id="payBtn" disabled data-i18n="payBtn">继续付款</button>
+        {{if .wallet_help}}
+        <details id="walletHelp" hidden>
+            <summary data-i18n="walletHelpTitle">钱包里没有所选网络的 USDC？</summary>
+            <p data-i18n="walletHelpNotice">仅用于给自己的钱包备款。Bitpont 可能收取费用。请核对网络、收款地址、最低到账量和手续费。不要填写商户地址。</p>
+            <div data-network="solana" hidden>
+                <a href="https://www.bitpont.com/swap/usdt/usdc/" target="_blank" rel="noopener noreferrer" data-i18n="walletSwapSolana">在 Solana 上用 USDT 兑换 USDC</a>
+                <a href="https://www.bitpont.com/bridge/polygon/usdc/solana/usdc/" target="_blank" rel="noopener noreferrer" data-i18n="walletBridgeSolana">将 USDC 从 Polygon 跨链到 Solana</a>
+            </div>
+            <div data-network="arbitrum" hidden>
+                <a href="https://www.bitpont.com/swap/arbitrum/eth/usdc/" target="_blank" rel="noopener noreferrer" data-i18n="walletSwapArbitrum">在 Arbitrum 上用 ETH 兑换 USDC</a>
+                <a href="https://www.bitpont.com/bridge/solana/usdc/arbitrum/usdc/" target="_blank" rel="noopener noreferrer" data-i18n="walletBridgeArbitrum">将 USDC 从 Solana 跨链到 Arbitrum</a>
+            </div>
+            <p data-i18n="walletHelpReturn">备款不会支付订单。到账后请返回核对付款金额。若已超时，请重新下单。</p>
+        </details>
+        {{end}}
     </div>
     <div class="card-footer">
         <div class="footer-powered">

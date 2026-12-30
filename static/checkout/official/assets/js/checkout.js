@@ -316,6 +316,21 @@
     function updatePayBtn() {
         var b = document.getElementById('payBtn');
         if (b) b.disabled = !selMethod;
+        var help = document.getElementById('walletHelp');
+        if (!help) return;
+        help.open = false;
+        help.hidden = true;
+        if (!selMethod || selMethod.currency !== 'USDC' || cfg.status !== 1 ||
+            !(Number(cfg.expired_at) * 1000 > Date.now())) return;
+        help.querySelectorAll('[data-network]').forEach(function (group) {
+            group.hidden = group.dataset.network !== selMethod.network;
+            if (!group.hidden) help.hidden = false;
+        });
+    }
+
+    function removeWalletHelp() {
+        var help = document.getElementById('walletHelp');
+        if (help) help.remove();
     }
 
     function startStatusCheck() {
@@ -335,6 +350,7 @@
             .then(function (res) {
                 if (res.status_code !== 200) return;
                 var d = res.data;
+                if (d.status !== 1 || d.trade_type || d.token) removeWalletHelp();
                 if (d.status === 5) showConfirming();
                 else if (d.status === 2) {
                     stopTimers();
@@ -460,6 +476,7 @@
     }
 
     function showTimeout() {
+        removeWalletHelp();
         if (document.getElementById('timeoutModal')) return;
         var ret = cfg.return_url || '/';
         var ov = document.createElement('div');
@@ -486,6 +503,7 @@
             return;
         }
         if (!selMethod) return;
+        removeWalletHelp();
         fetch('/api/v1/pay/update-order', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -504,6 +522,13 @@
         init: function (config) {
             cfg = config || {};
             tradeId = cfg.trade_id;
+            var help = document.getElementById('walletHelp');
+            if (help) help.addEventListener('click', function (event) {
+                if (!(Number(cfg.expired_at) * 1000 > Date.now())) {
+                    event.preventDefault();
+                    removeWalletHelp();
+                }
+            });
             document.addEventListener('click', function () {
                 document.querySelectorAll('.select-dropdown').forEach(function (d) { d.classList.remove('open'); });
                 document.querySelectorAll('.select-trigger').forEach(function (x) { x.classList.remove('open'); });
