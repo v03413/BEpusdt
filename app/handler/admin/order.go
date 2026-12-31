@@ -7,6 +7,7 @@ import (
 	"github.com/shopspring/decimal"
 	"github.com/v03413/bepusdt/app/handler/base"
 	"github.com/v03413/bepusdt/app/model"
+	"github.com/v03413/bepusdt/app/notifier"
 	"github.com/v03413/bepusdt/app/task/notify"
 	"github.com/v03413/bepusdt/app/utils"
 )
@@ -224,8 +225,11 @@ func (Order) Paid(ctx *gin.Context) {
 	order.RefHash = req.RefHash
 	order.Status = model.OrderStatusSuccess
 	order.ConfirmedAt = &confirmedAt
+	updatedAt := model.Datetime(confirmedAt)
+	order.UpdatedAt = &updatedAt
 
 	go notify.Handle(order)
+	go notifier.Success(order)
 
 	base.Ok(ctx, "操作成功")
 }
