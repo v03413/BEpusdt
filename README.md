@@ -38,7 +38,7 @@
 ### 🌟 目前支持收款网络
 
 🔥 主流网络：TRON Ethereum BSC Polygon<br>
-⚡ 其他网络： X-Layer Solana Aptos Arbitrum-One Base [完整列表](./docs/trade-type.md)
+⚡ 其他网络： X-Layer Solana Aptos Arbitrum-One Base Nano [完整列表](./docs/trade-type.md)
 
 - ✅ 完全兼容 `Epusdt` 插件无缝替换
 - ️✅ 支持主流区块网络 不仅限于`USDT`

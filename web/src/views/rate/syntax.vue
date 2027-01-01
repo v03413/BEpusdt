@@ -264,6 +264,18 @@
         />
       </a-form-item>
 
+      <a-form-item label="XNO 颗粒度">
+        <a-input-number
+          v-model="atomForm.xno"
+          :min="0.000001"
+          :max="100"
+          :precision="undefined"
+          :step="0.001"
+          placeholder="推荐0.001"
+          style="width: 100%"
+        />
+      </a-form-item>
+
       <div class="atom-tip">
         <a-typography-text type="secondary">
           <icon-info-circle style="margin-right: 4px" />
@@ -336,7 +348,8 @@ const columns = [
         { text: "ETH", value: "ETH" },
         { text: "BNB", value: "BNB" },
         { text: "TON", value: "TON" },
-        { text: "GRAM", value: "GRAM" }
+        { text: "GRAM", value: "GRAM" },
+        { text: "XNO", value: "XNO" }
       ],
       filter: (crypto: any, record: any) => crypto.includes(record.crypto),
       multiple: true
@@ -685,13 +698,14 @@ const atomForm = reactive({
   trx: 0.01,
   eth: 0.000001,
   bnb: 0.00001,
-  gram: 0.01
+  gram: 0.01,
+  xno: 0.001
 });
 
 const showAtomModal = async () => {
   try {
     const res = await getsConfAPI({
-      keys: ["atom_usdt", "atom_usdc", "atom_trx", "atom_eth", "atom_bnb", "atom_gram"]
+      keys: ["atom_usdt", "atom_usdc", "atom_trx", "atom_eth", "atom_bnb", "atom_gram", "atom_xno"]
     });
 
     if (res.data) {
@@ -702,6 +716,7 @@ const showAtomModal = async () => {
       atomForm.eth = res.data.atom_eth ? parseFloat(res.data.atom_eth) : 0.000001;
       atomForm.bnb = res.data.atom_bnb ? parseFloat(res.data.atom_bnb) : 0.00001;
       atomForm.gram = res.data.atom_gram ? parseFloat(res.data.atom_gram) : 0.01;
+      atomForm.xno = res.data.atom_xno ? parseFloat(res.data.atom_xno) : 0.001;
     }
   } catch (error) {
     console.error("获取支付颗粒度配置失败:", error);
@@ -713,7 +728,7 @@ const showAtomModal = async () => {
 
 const handleAtomSubmit = async () => {
   try {
-    if (!atomForm.usdt || !atomForm.usdc || !atomForm.trx || !atomForm.eth || !atomForm.bnb || !atomForm.gram) {
+    if (!atomForm.usdt || !atomForm.usdc || !atomForm.trx || !atomForm.eth || !atomForm.bnb || !atomForm.gram || !atomForm.xno) {
       Message.error("请填写所有颗粒度配置");
       return;
     }
@@ -726,7 +741,8 @@ const handleAtomSubmit = async () => {
       { key: "atom_trx", value: atomForm.trx.toString() },
       { key: "atom_eth", value: atomForm.eth.toString() },
       { key: "atom_bnb", value: atomForm.bnb.toString() },
-      { key: "atom_gram", value: atomForm.gram.toString() }
+      { key: "atom_gram", value: atomForm.gram.toString() },
+      { key: "atom_xno", value: atomForm.xno.toString() }
     ]);
 
     Message.success("支付颗粒度设置成功");
@@ -748,6 +764,7 @@ const handleAtomCancel = () => {
   atomForm.eth = 0.000001;
   atomForm.bnb = 0.00001;
   atomForm.gram = 0.01;
+  atomForm.xno = 0.001;
 };
 
 getCommonTableList();

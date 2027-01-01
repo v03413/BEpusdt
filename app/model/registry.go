@@ -25,6 +25,7 @@ var supportCrypto = map[Crypto]CoinId{
 	BNB:  "binancecoin",
 	ETH:  "ethereum",
 	GRAM: "the-open-network",
+	XNO:  "nano",
 }
 
 // TradeType 交易类型，当下类型开始增多，现在这里统一管理、尽量收缩配置项
@@ -300,6 +301,20 @@ var registry = map[TradeType]TradeTypeConf{
 		ExplorerFmt:  "https://tonscan.org/tx/%s#overview",
 		EndpointKey:  RpcGlobalConfigUrlTon,
 		AddrCaseSens: true,
+	},
+	NanoXno: {
+		Alias:       "Nano・XNO",
+		NetworkName: "Nano",
+		Network:     conf.Nano,
+		Crypto:      XNO,
+		Native:      true,
+		Decimal:     conf.NanoXnoDecimals,
+		AmountRange: Range{
+			MinAmount: decimal.NewFromFloat(0.000001),
+			MaxAmount: decimal.NewFromFloat(100000000),
+		},
+		ExplorerFmt: "https://nanexplorer.com/nano/block/%s",
+		EndpointKey: RpcEndpointNano,
 	},
 }
 

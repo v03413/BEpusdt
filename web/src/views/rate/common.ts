@@ -17,7 +17,8 @@ export const getCryptoColor = (crypto: string): string => {
     TRX: "red",
     ETH: "purple",
     BNB: "orange",
-    GRAM: "#0088CC"
+    GRAM: "#0088CC",
+    XNO: "#209CE9"
   };
   return colorMap[crypto] ?? "gray";
 };

@@ -16,5 +16,6 @@
 |     Base     |                 |   `usdc.base`   |                |
 |    Plasma    |  `usdt.plasma`  |                 |                |
 |     Ton      |   `usdt.ton`    |                 |   `ton.gram`   |
+|     Nano     |                 |                 |   `nano.xno`   |
 
 ---

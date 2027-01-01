@@ -69,6 +69,12 @@ func (wa *Wallet) Validate() error {
 		}
 		wa.MatchAddr = addr.Bounce(false).String()
 		return nil
+	case NanoXno:
+		if !utils.IsValidNanoAddress(wa.Address) {
+			return errors.New("钱包地址格式不合法，请检查")
+		}
+		wa.MatchAddr = utils.NanoNormalizeAddress(wa.Address)
+		return nil
 	case TonGram:
 		if !utils.IsValidTonAddress(wa.Address) {
 			return errors.New("TON 地址必须以 UQ 开头")
