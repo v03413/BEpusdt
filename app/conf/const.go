@@ -24,6 +24,7 @@ const (
 	Arbitrum = "arbitrum"
 	Ethereum = "ethereum"
 	Base     = "base"
+	Nano     = "nano" // Nano (XNO)
 )
 
 const (
@@ -72,4 +73,5 @@ const (
 	TonTonDecimals      = -9  // TON Ton小数位数
 	BscBnbDecimals      = -18 // BSC BNB 小数位数
 	EthereumEthDecimals = -18 // Ethereum ETH 小数位数
+	NanoXnoDecimals     = -30 // Nano XNO 小数位数（1 XNO = 10^30 raw）
 )

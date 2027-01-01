@@ -32,6 +32,7 @@ const (
 	EthereumEth TradeType = "ethereum.eth"
 	TronTrx     TradeType = "tron.trx"
 	TonGram     TradeType = "ton.gram"
+	NanoXno     TradeType = "nano.xno"
 
 	UsdtTrc20    TradeType = "usdt.trc20"
 	UsdcTrc20    TradeType = "usdc.trc20"
