@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>TokenPay · 收银台</title>
+  <link rel="icon" href="/checkout/tokenpay/assets/web3icons/token/USDT.svg">
+  <link rel="stylesheet" href="/checkout/tokenpay/assets/css/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/checkout/tokenpay/assets/css/checkout.css?v=4">
+  <link rel="stylesheet" href="/checkout/tokenpay/assets/css/icons.css?v=7">
+  <script src="/checkout/tokenpay/assets/js/jquery.min.js"></script>
+  <script src="/checkout/tokenpay/assets/js/jquery.qrcode.min.js"></script>
+  <script>window.__BEPUSDT_TRADE_ID__ = "{{ .trade_id }}";</script>
+  <script src="/checkout/tokenpay/assets/js/checkout.js?v=4"></script>
+</head>
+<body>
+<main class="page-shell">
+  <div class="loading" id="loadingStage">正在加载订单…</div>
+
+  <section class="checkout-card" id="paymentStage" style="display:none">
+    <aside class="qr-panel">
+      <div class="coin-line">
+        <span class="coin-icon" id="coinIcon">₮</span>
+        <strong id="coinName">USDT</strong>
+        <span class="network-pill" id="networkPill">—</span>
+      </div>
+      <div class="qr-frame">
+        <div id="qrcode"></div>
+        <div class="qr-logo" id="qrPaymentLogo" style="display:none">
+          <img id="qrTokenLogo" alt="">
+          <img id="qrNetworkLogo" alt="" style="display:none">
+        </div>
+      </div>
+      <div class="scan-title"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> 使用钱包扫码支付</div>
+      <p>扫码后请核对并确认转账金额</p>
+    </aside>
+
+    <section class="details">
+      <button class="network-switch" id="reselectPaymentBtn" type="button" style="display:none">
+        <span>
+          <small>转账网络 · 币种</small>
+          <strong>
+            <img class="network-icon" id="payNetworkIcon" alt="">
+            <span id="payNetworkQ">选择支付网络</span>
+          </strong>
+        </span>
+        <b>切换支付方式 <i class="bi bi-chevron-right" aria-hidden="true"></i></b>
+      </button>
+
+      <div class="amount-card">
+        <div class="summary-head">
+          <span class="label">应付金额 <b class="status"><i></i><span id="statusText">等待付款</span></b></span>
+          <span class="timer"><i class="bi bi-clock" aria-hidden="true"></i> 剩余时间 <strong id="timerDisplayQ">--:--:--</strong></span>
+        </div>
+        <div class="amount-line">
+          <strong id="payAmountQ">--</strong>
+          <button class="copy-amount" id="copyAmountQBtn" type="button"><i class="bi bi-copy" aria-hidden="true"></i> 复制金额</button>
+        </div>
+      </div>
+
+      <div class="address-section">
+        <div class="section-label"><i class="bi bi-wallet2" aria-hidden="true"></i> 收款地址</div>
+        <div class="address-value" id="walletAddress">--</div>
+        <button class="copy-address" id="copyAddressBtn" type="button"><i class="bi bi-copy" aria-hidden="true"></i> 复制收款地址</button>
+      </div>
+
+      <p class="warning"><i class="bi bi-info-circle" aria-hidden="true"></i> 请在钱包中选择与页面一致的网络，并准确转入显示金额。转错网络可能造成资产损失。</p>
+
+      <div class="meta">
+        <div>
+          <span><i class="bi bi-receipt" aria-hidden="true"></i> 订单编号</span>
+          <strong id="orderIdQ">--</strong>
+          <button class="mini-copy" id="copyOrderBtn" type="button" aria-label="复制订单编号"><i class="bi bi-copy" aria-hidden="true"></i></button>
+        </div>
+        <div>
+          <span>订单金额</span>
+          <strong><span id="orderMoneyQ">--</span> <span id="orderFiatQ"></span></strong>
+        </div>
+      </div>
+
+      <div class="order-footer">
+        <span>付款后请等待链上确认，勿重复支付。</span>
+        <a href="https://github.com/v03413/BEpusdt" target="_blank" rel="noopener">Powered by BEpusdt</a>
+      </div>
+    </section>
+  </section>
+
+  <section class="checkout-card selection-card" id="selectionStage" style="display:none">
+    <aside class="qr-panel selection-panel">
+      <span class="brand-mark">T</span>
+      <div class="selection-brand">TokenPay</div>
+      <h1>完成付款</h1>
+      <p>请选择您钱包使用的网络与币种</p>
+      <div class="selection-amount">
+        <span class="label">订单金额</span>
+        <div class="amount-line">
+          <strong><span id="orderMoneyS">--</span> <span id="orderFiatS"></span></strong>
+        </div>
+        <div class="selection-id">订单号 <b id="orderIdS">--</b></div>
+      </div>
+    </aside>
+
+    <section class="details selection-details">
+      <h2>选择支付方式</h2>
+      <p class="sub">选择您钱包中持有的币种与对应的转账网络</p>
+      <div class="form-section">
+        <label class="form-label">支付币种</label>
+        <div class="custom-select" id="currencySelect">
+          <div class="select-trigger"><span class="select-text placeholder">选择币种</span><span>⌄</span></div>
+          <div class="select-dropdown"></div>
+        </div>
+        <label class="form-label">转账网络</label>
+        <div class="custom-select" id="networkSelect">
+          <div class="select-trigger"><span class="select-text placeholder">选择网络</span><span>⌄</span></div>
+          <div class="select-dropdown"></div>
+        </div>
+        <p class="selection-note">转账网络和币种必须与钱包中选择的一致。</p>
+        <button class="pay-btn" id="payBtn" type="button" disabled>继续付款</button>
+      </div>
+      <div class="order-footer">
+        <span>付款后请等待链上确认，勿重复支付。</span>
+        <a href="https://github.com/v03413/BEpusdt" target="_blank" rel="noopener">Powered by BEpusdt</a>
+      </div>
+    </section>
+  </section>
+</main>
+
+<div class="toast" id="cmusToast"></div>
+
+<div class="modal-overlay" id="successModal" style="display:none">
+  <div class="modal-card">
+    <div class="modal-body">
+      <div class="modal-icon success">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <div class="modal-title">支付成功</div>
+      <p class="modal-subtitle">您的付款已确认，交易已完成。</p>
+      <div class="tx-hash-card" id="txHashSection" style="display:none">
+        <div class="tx-hash-label"><i class="bi bi-link-45deg" aria-hidden="true"></i> 链上详情</div>
+        <a class="tx-hash-value" id="txHashLink" href="#" target="_blank" rel="noopener"><span id="txHashDisplayText">--</span></a>
+      </div>
+      <a class="return-btn" id="returnBtn" href="#">返回商户平台</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmingModal" style="display:none">
+  <div class="modal-card">
+    <div class="modal-body">
+      <div class="confirming-spinner" aria-hidden="true"></div>
+      <div class="modal-title">交易确认中</div>
+      <p class="modal-subtitle">检测到付款，正在等待区块链网络确认，请耐心等待…</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
