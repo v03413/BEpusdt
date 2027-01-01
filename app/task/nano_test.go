@@ -1,8 +1,10 @@
 package task
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -228,5 +230,57 @@ func TestNanoThresholdFollowsOrderAmount(t *testing.T) {
 	}
 	if got := nanoThreshold(model.Order{Amount: "0.0005"}, atom); got.Cmp(nanoDustRaw) != 0 {
 		t.Fatalf("small order threshold = %s, want dust floor", got)
+	}
+}
+
+func TestNanoIncomingDropsSendsOlderThanOrders(t *testing.T) {
+	now := time.Now()
+	sends := []nanoTestSend{
+		{Hash: nanoHash("A"), Raw: "1000000000000000000000000000000", To: nanoTestAddr, Confirmed: true, At: now.AddDate(-1, 0, 0)},
+		{Hash: nanoHash("B"), Raw: "2000000000000000000000000000000", To: nanoTestAddr, Confirmed: true, At: now},
+	}
+	var infoCalls int
+	node := nanoTestNode(t, sends, true)
+	defer node.Close()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		if strings.Contains(string(body), "blocks_info") {
+			infoCalls++
+			if infoCalls > 1 && strings.Contains(string(body), nanoHash("A")) {
+				t.Errorf("old send queried again: %s", body)
+			}
+		}
+		resp, err := http.Post(node.URL, "application/json", bytes.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		_, _ = io.Copy(w, resp.Body)
+	}))
+	defer srv.Close()
+
+	n := newNano()
+	for i := 0; i < 2; i++ {
+		got, err := n.incoming(t.Context(), srv.URL, nanoTestAddr, now.Add(-time.Hour), nanoDustRaw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 && (len(got) != 1 || got[0].TxHash != nanoHash("B")) {
+			t.Fatalf("got %+v, want only the send after the order", got)
+		}
+	}
+}
+
+func TestNanoIncomingFullReceivablePageIsAnError(t *testing.T) {
+	now := time.Now()
+	sends := make([]nanoTestSend, 0, nanoReceivableCount)
+	for i := 0; i < nanoReceivableCount; i++ {
+		sends = append(sends, nanoTestSend{Hash: fmt.Sprintf("%064X", i+1), Raw: "1000000000000000000000000000000", To: nanoTestAddr, Confirmed: true, At: now})
+	}
+	srv := nanoTestNode(t, sends, true)
+	defer srv.Close()
+
+	if _, err := newNano().incoming(t.Context(), srv.URL, nanoTestAddr, now.Add(-time.Hour), nanoDustRaw); err == nil {
+		t.Fatal("a full receivable page must be reported, not treated as complete")
 	}
 }

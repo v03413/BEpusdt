@@ -27,7 +27,7 @@ import (
 // 只有节点确认（confirmed=true）的 send 才会进入订单匹配，Nano 确认即最终，无需再等区块偏移。
 
 const (
-	nanoReceivableCount = 100
+	nanoReceivableCount = 1000
 	nanoHistoryPage     = 100
 	nanoHistoryMaxPages = 10
 	nanoSeenTTL         = 24 * time.Hour
@@ -39,7 +39,7 @@ var nanoDustRaw = new(big.Int).Exp(big.NewInt(10), big.NewInt(24), nil)
 
 type nano struct {
 	client *http.Client
-	seen   sync.Map // send 区块哈希 -> 首次入队时间，同一笔转入只入队一次
+	seen   sync.Map // send 区块哈希 -> 处理时间：已入队或早于订单的转入，不再重复入队、不再查询 blocks_info
 }
 
 var nn = newNano()
@@ -187,6 +187,9 @@ func (n *nano) incoming(ctx context.Context, endpoint, addr string, since time.T
 		if _, ok := known[hash]; ok || hash == "" {
 			return
 		}
+		if _, done := n.seen.Load(hash); done {
+			return
+		}
 		known[hash] = struct{}{}
 		sends = append(sends, hash)
 	}
@@ -209,6 +212,10 @@ func (n *nano) incoming(ctx context.Context, endpoint, addr string, since time.T
 		if err := json.Unmarshal(recv.Blocks, &pending); err != nil {
 			return nil, fmt.Errorf("receivable: %w", err)
 		}
+	}
+	// 返回满页说明还有更多未接收的转入没拿到，新订单的付款可能就在其中，不能当作没有付款
+	if len(pending) >= nanoReceivableCount {
+		return nil, fmt.Errorf("receivable: %d 笔未接收转入已达单页上限，请在钱包中接收后再扫描", len(pending))
 	}
 	for hash := range pending {
 		add(hash)
@@ -284,9 +291,20 @@ func (n *nano) incoming(ctx context.Context, endpoint, addr string, since time.T
 			continue
 		}
 		t, ok := nanoTransfer(hash, addr, b)
-		if ok {
-			result = append(result, t)
+		if !ok {
+			if b.Confirmed == "true" {
+				n.seen.Store(hash, time.Now()) // 已确认却不合格（粉尘等），结论不会再变
+			}
+
+			continue // 未确认的 send 下次再查
 		}
+		if t.Timestamp.Before(since) {
+			// 早于该地址所有待收订单，不可能匹配；记下来，避免每次扫描都重新查询、重复通知
+			n.seen.Store(hash, time.Now())
+
+			continue
+		}
+		result = append(result, t)
 	}
 
 	return result, nil
